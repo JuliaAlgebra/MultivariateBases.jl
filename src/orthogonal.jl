@@ -203,7 +203,12 @@ function _integral(
     basis_type::Type{<:AbstractMultipleOrthogonal},
 )
     mono = convert_basis(FullBasis{Monomial}(MP.variables(p)), p)
-    return sum([_integral(t, basis_type) for t in MP.terms(mono)])
+    return mapreduce(
+        t -> _integral(t, basis_type),
+        +,
+        MP.terms(mono);
+        init = _integral(zero(MP.coefficient_type(mono)), basis_type),
+    )
 end
 
 function MP.coefficients(

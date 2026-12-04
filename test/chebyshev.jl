@@ -27,6 +27,15 @@ using DynamicPolynomials
     @test a * c1 == a * c2
 end
 
+@testset "Coefficients of zero" begin
+    @polyvar x y[1:2]
+    basis = MB.SubBasis{MB.Chebyshev}(MP.monomials(y, 0:2))
+    # The Chebyshev polynomial `x` vanishes when `x` is substituted by zero
+    p = polynomial(MB.FullBasis{MB.Chebyshev}([x])[[1]])(x => zeros(1, 2) * y)
+    @test iszero(p)
+    @test iszero(coefficients(p, basis))
+end
+
 @testset "Orthogonal" begin
     orthogonal_test(
         MB.Chebyshev,
